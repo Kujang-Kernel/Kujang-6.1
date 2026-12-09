@@ -13,7 +13,7 @@ jobs:
       - name: Install deps
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq bc cpio flex bison git python-is-python3 tar aria2 perl wget curl lz4 libssl-dev libelf-dev libxml2 zstd lld
+          sudo apt-get install -y -qq bc cpio flex bison git python-is-python3 tar aria2 perl wget curl lz4 libssl-dev libelf-dev libxml2 zstd lld dwarves
 
       - name: Setup Neutron Clang
         run: |
