@@ -1315,7 +1315,7 @@ static int aw88261_init(struct aw88261 **aw88261, struct i2c_client *i2c, struct
 	return ret;
 }
 
-static int aw88261_i2c_probe(struct i2c_client *i2c)
+static int aw88261_i2c_probe(struct i2c_client *i2c, const struct i2c_device_id *id)
 {
 	struct aw88261 *aw88261;
 	int ret;
@@ -1374,10 +1374,10 @@ MODULE_DEVICE_TABLE(of, aw88261_of_match);
 static struct i2c_driver aw88261_i2c_driver = {
 	.driver = {
 		.name = AW88261_I2C_NAME,
+		.of_match_table = of_match_ptr(aw88261_of_match),
 	},
 	.probe = aw88261_i2c_probe,
 	.id_table = aw88261_i2c_id,
-	.of_match_table = of_match_ptr(aw88261_of_match),
 };
 module_i2c_driver(aw88261_i2c_driver);
 
