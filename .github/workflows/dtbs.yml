@@ -1,0 +1,31 @@
+name: DTS Check
+
+on:
+  push:
+    branches: [kujang-6.1-hw]
+  workflow_dispatch:
+
+jobs:
+  dtbs:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq build-essential flex bison libssl-dev libelf-dev bc
+
+      - name: Defconfig
+        run: make O=out ARCH=arm64 vendor/sweet_defconfig
+
+      - name: Build DTBs
+        run: make -j"$(nproc)" O=out ARCH=arm64 dtbs
+
+      - name: Upload sweet DTB
+        uses: actions/upload-artifact@v4
+        with:
+          name: sweet-dtb
+          path: out/arch/arm64/boot/dts/qcom/sm7150-xiaomi-sweet.dtb
+          if-no-files-found: warn
