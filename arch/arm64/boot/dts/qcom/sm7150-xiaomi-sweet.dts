@@ -586,3 +586,24 @@
 	vdds-supply = <&vreg_l3c_1p23>;
 	status = "okay";
 };
+
+/* --- Kujang: Goodix GT9896 touchscreen --- */
+&i2c7 {
+	clock-frequency = <100000>;
+	status = "okay";
+
+	touchscreen: goodix@5d {
+		compatible = "goodix,gt9896";
+		reg = <0x5d>;
+
+		interrupt-parent = <&tlmm>;
+		interrupts = <9 IRQ_TYPE_LEVEL_LOW>;
+		reset-gpios = <&tlmm 8 GPIO_ACTIVE_LOW>;
+
+		avdd-supply = <&vreg_l11c_3p3>;
+		vddio-supply = <&vreg_l11c_3p3>;
+
+		touchscreen-size-x = <1080>;
+		touchscreen-size-y = <2400>;
+	};
+};
