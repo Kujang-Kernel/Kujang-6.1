@@ -527,3 +527,62 @@
 	vdd-3.3-ch0-supply = <&vreg_l10c_3p3>;
 	vdd-3.3-ch1-supply = <&vreg_l11c_3p3>;
 };
+
+/* --- Kujang: enable DSI panel (samsung,ams667yr01) --- */
+&tlmm {
+	panel_te_pin: panel-te-state {
+		pins = "gpio10";
+		function = "mdp_vsync";
+		drive-strength = <2>;
+		bias-pull-down;
+	};
+};
+
+&pm8150l_gpios {
+	panel_reset_pin: panel-reset-state {
+		pins = "gpio9";
+		function = "normal";
+		qcom,drive-strength = <PMIC_GPIO_STRENGTH_MED>;
+		bias-disable;
+		output-low;
+		power-source = <1>;
+	};
+};
+
+&mdss {
+	status = "okay";
+};
+
+&dsi0 {
+	vdda-supply = <&vreg_l3c_1p23>;
+	status = "okay";
+
+	panel: panel@0 {
+		reg = <0>;
+
+		vddio-supply = <&vreg_l13a_1p8>;
+		vdd3p3-supply = <&vreg_l18a_2p8>;
+
+		reset-gpios = <&pm8150l_gpios 9 GPIO_ACTIVE_LOW>;
+
+		pinctrl-0 = <&panel_reset_pin &panel_te_pin>;
+		pinctrl-names = "default";
+
+		port {
+			panel_in: endpoint {
+				remote-endpoint = <&dsi0_out>;
+			};
+		};
+	};
+};
+
+&dsi0_out {
+	data-lanes = <0 1 2 3>;
+	remote-endpoint = <&panel_in>;
+	status = "okay";
+};
+
+&dsi_phy {
+	vdds-supply = <&vreg_l3c_1p23>;
+	status = "okay";
+};
