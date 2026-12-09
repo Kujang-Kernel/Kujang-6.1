@@ -46,7 +46,7 @@ static void ams667yr01_reset(struct ams667yr01 *ctx)
 	usleep_range(10000, 11000);
 }
 
-static void ams667yr01_on(struct mipi_dsi_device *dsi)
+static int ams667yr01_on(struct mipi_dsi_device *dsi)
 {
 	dsi->mode_flags |= MIPI_DSI_MODE_LPM;
 
@@ -113,6 +113,8 @@ static void ams667yr01_on(struct mipi_dsi_device *dsi)
 	msleep(100);
 
 	mipi_dsi_dcs_set_display_on(dsi);
+
+	return 0;
 }
 
 static int ams667yr01_disable(struct drm_panel *panel)
@@ -143,7 +145,9 @@ static int ams667yr01_prepare(struct drm_panel *panel)
 		return ret;
 
 	ams667yr01_reset(ctx);
-	ams667yr01_on(dsi);
+	ret = ams667yr01_on(dsi);
+	if (ret < 0)
+		goto err;
 
 	drm_dsc_pps_payload_pack(&pps, &ctx->dsc);
 
