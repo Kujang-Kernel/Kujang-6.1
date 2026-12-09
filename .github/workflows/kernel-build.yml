@@ -44,13 +44,13 @@ jobs:
             CROSS_COMPILE="$GCC64_PATH/bin/aarch64-elf-" \
             CROSS_COMPILE_ARM32="$GCC32_PATH/bin/arm-eabi-" \
             KCFLAGS="-Wno-error" \
-            Image.gz-dtb
+            Image.gz
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
           name: sweet-kernel-61
           path: |
-            out/arch/arm64/boot/Image.gz-dtb
+            out/arch/arm64/boot/Image.gz
             out/.config
           if-no-files-found: warn
