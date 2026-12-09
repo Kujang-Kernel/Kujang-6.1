@@ -115,3 +115,9 @@ obj-$(CONFIG_SPMI_PMIC_CLKDIV) += clk-spmi-pmic-div.o
 obj-$(CONFIG_KPSS_XCC) += kpss-xcc.o
 obj-$(CONFIG_QCOM_HFPLL) += hfpll.o
 obj-$(CONFIG_KRAITCC) += krait-cc.o
+
+obj-$(CONFIG_SM_DISPCC_7150) += dispcc-sm7150.o
+
+
+obj-$(CONFIG_SM_GCC_7150) += gcc-sm7150.o
+

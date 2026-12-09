@@ -828,3 +828,16 @@ config CLK_GFM_LPASS_SM8250
           subsystem (LPASS) clocks found on SM8250 SoCs.
 
 endif
+
+config SM_DISPCC_7150
+	tristate "SM7150 Display Clock Controller"
+	depends on SM_GCC_7150
+	help
+	  Support for the display clock controller on Qualcomm Technologies, Inc
+	  SM7150 devices.
+
+config SM_GCC_7150
+	tristate "SM7150 Global Clock Controller"
+	help
+	  Support for the global clock controller on SM7150 devices.
+
