@@ -268,13 +268,13 @@ static int aw88261_dev_check_syspll(struct aw_device *aw_dev)
 	return ret;
 }
 
-	/* AW88263S does not report PLL lock in SYSST */
-	if (aw88261_is_aw88263s(aw_dev))
-		return 0;
-
 static int aw88261_dev_check_sysst(struct aw_device *aw_dev)
 {
 	unsigned int check_val;
+
+	/* AW88263S does not report PLL lock in SYSST */
+	if (aw88261_is_aw88263s(aw_dev))
+		return 0;
 	unsigned int reg_val;
 	int ret, i;
 
@@ -1364,15 +1364,22 @@ static const struct i2c_device_id aw88261_i2c_id[] = {
 };
 MODULE_DEVICE_TABLE(i2c, aw88261_i2c_id);
 
+static const struct of_device_id aw88261_of_match[] = {
+	{ .compatible = "awinic,aw88261" },
+	{ .compatible = "awinic,aw88263s" },
+	{ }
+};
+MODULE_DEVICE_TABLE(of, aw88261_of_match);
+
 static struct i2c_driver aw88261_i2c_driver = {
 	.driver = {
 		.name = AW88261_I2C_NAME,
 	},
 	.probe = aw88261_i2c_probe,
 	.id_table = aw88261_i2c_id,
+	.of_match_table = of_match_ptr(aw88261_of_match),
 };
 module_i2c_driver(aw88261_i2c_driver);
 
 MODULE_DESCRIPTION("ASoC AW88261 Smart PA Driver");
 MODULE_LICENSE("GPL v2");
-	{ .compatible = "awinic,aw88263s" },
