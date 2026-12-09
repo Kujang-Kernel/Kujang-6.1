@@ -1,0 +1,55 @@
+name: Kernel Build (sweet 6.1)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bc cpio flex bison git python-is-python3 tar aria2 perl wget curl lz4 libssl-dev libxml2 zstd lld
+
+      - name: Setup Neutron Clang
+        run: |
+          mkdir -p clang
+          cd clang
+          wget -q https://github.com/Neutron-Toolchains/clang-build-catalogue/releases/download/10032024/neutron-clang-10032024.tar.zst
+          tar -I zstd -xf neutron-clang-10032024.tar.zst
+          rm neutron-clang-10032024.tar.zst
+          echo "CLANG_PATH=$(find "$GITHUB_WORKSPACE/clang" -path '*/bin/clang' | head -1 | xargs dirname)" >> "$GITHUB_ENV"
+
+      - name: Setup GCC
+        run: |
+          git clone --depth=1 -b main https://github.com/greenforce-project/gcc-arm64 gcc64
+          git clone --depth=1 -b main https://github.com/greenforce-project/gcc-arm gcc32
+          echo "GCC64_PATH=$GITHUB_WORKSPACE/gcc64" >> "$GITHUB_ENV"
+          echo "GCC32_PATH=$GITHUB_WORKSPACE/gcc32" >> "$GITHUB_ENV"
+
+      - name: Defconfig
+        run: make O=out ARCH=arm64 vendor/sweet_defconfig
+
+      - name: Build kernel
+        run: |
+          export PATH="$CLANG_PATH:$GCC64_PATH/bin:$GCC32_PATH/bin:$PATH"
+          export KBUILD_BUILD_USER=Kujang
+          export KBUILD_BUILD_HOST=Kujang-Project
+          make -j"$(nproc --all)" O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 CC=clang LD=ld.lld \
+            CLANG_TRIPLE=aarch64-linux-gnu- \
+            CROSS_COMPILE="$GCC64_PATH/bin/aarch64-elf-" \
+            CROSS_COMPILE_ARM32="$GCC32_PATH/bin/arm-eabi-" \
+            Image.gz-dtb
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: sweet-kernel-61
+          path: |
+            out/arch/arm64/boot/Image.gz-dtb
+            out/.config
+          if-no-files-found: warn
