@@ -607,3 +607,61 @@
 		touchscreen-size-y = <2400>;
 	};
 };
+
+/* --- Kujang: Awinic AW88263S speaker + mic amps --- */
+&tlmm {
+	amp_t_int_default: amp-t-int-default-state {
+		pins = "gpio93";
+		function = "gpio";
+		drive-strength = <2>;
+		bias-pull-up;
+		input-enable;
+	};
+
+	amp_b_int_default: amp-b-int-default-state {
+		pins = "gpio56";
+		function = "gpio";
+		drive-strength = <2>;
+		bias-pull-up;
+		input-enable;
+	};
+};
+
+&i2c4 {
+	clock-frequency = <100000>;
+	status = "okay";
+
+	speaker_amp: audio-codec@34 {
+		compatible = "awinic,aw88263s";
+		reg = <0x34>;
+
+		reset-gpios = <&tlmm 64 GPIO_ACTIVE_HIGH>;
+		irq-gpio = <&tlmm 93 GPIO_ACTIVE_HIGH>;
+
+		pinctrl-names = "default";
+		pinctrl-0 = <&amp_t_int_default>;
+
+		awinic,audio-channel = <0>;
+		awinic,sync-flag;
+
+		sound-name-prefix = "Speaker";
+		#sound-dai-cells = <0>;
+	};
+
+	mic_amp: audio-codec@35 {
+		compatible = "awinic,aw88263s";
+		reg = <0x35>;
+
+		reset-gpios = <&tlmm 72 GPIO_ACTIVE_HIGH>;
+		irq-gpio = <&tlmm 56 GPIO_ACTIVE_HIGH>;
+
+		pinctrl-names = "default";
+		pinctrl-0 = <&amp_b_int_default>;
+
+		awinic,audio-channel = <1>;
+		awinic,sync-flag;
+
+		sound-name-prefix = "Microphone";
+		#sound-dai-cells = <0>;
+	};
+};
