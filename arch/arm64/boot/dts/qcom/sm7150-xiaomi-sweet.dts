@@ -34,6 +34,7 @@
 
 	aliases {
 		wifi0 = &wifi;
+		bluetooth0 = &bluetooth;
 	};
 
 	chosen {
@@ -664,4 +665,28 @@
 		sound-name-prefix = "Microphone";
 		#sound-dai-cells = <0>;
 	};
+};
+
+/* --- Kujang: thermal sensor + WCN3990 WiFi/BT --- */
+&tsens0 {
+	status = "okay";
+};
+
+&uart3 {
+	status = "okay";
+
+	bluetooth: bluetooth {
+		compatible = "qcom,wcn3990-bt";
+
+		vddio-supply = <&vreg_l10a_1p8>;
+		vddxo-supply = <&vreg_l1c_1p8>;
+		vddrf-supply = <&vreg_l2c_1p3>;
+		vddch0-supply = <&vreg_l10c_3p3>;
+		max-speed = <3200000>;
+	};
+};
+
+&wifi {
+	vdd-3.3-ch0-supply = <&vreg_l10c_3p3>;
+	vdd-3.3-ch1-supply = <&vreg_l11c_3p3>;
 };
