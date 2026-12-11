@@ -112,9 +112,9 @@
 			no-map;
 		};
 
-		ramoops@9d800000 {
+		ramoops@b0000000 {
 			compatible = "ramoops";
-			reg = <0x0 0x9d800000 0x0 0x00400000>;
+			reg = <0x0 0xb0000000 0x0 0x00400000>;
 
 			record-size = <0x80000>;
 			pmsg-size = <0x200000>;
