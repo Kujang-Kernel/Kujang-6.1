@@ -1069,6 +1069,9 @@ early_param("android_arch_task_struct_size", task_struct_vendor_size_setup);
 
 asmlinkage __visible void __init __no_sanitize_address start_kernel(void)
 {
+	/* KUJANG61 DEBUG: prove kernel entry; panic forces pstore/ramoops flush */
+	panic("KUJANG61: start_kernel reached");
+
 	char *command_line;
 	char *after_dashes;
 
