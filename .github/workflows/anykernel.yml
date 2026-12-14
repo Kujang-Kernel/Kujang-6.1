@@ -59,6 +59,24 @@ jobs:
       - name: Package AnyKernel3
         run: |
           git clone --depth=1 -b Kujang-Kernel https://github.com/Kujang-Kernel/Anykernel3.git AnyKernel3
+          mkdir -p AnyKernel3/ramdisk
+          cat > AnyKernel3/ramdisk/kujang-marker.sh <<'EOF'
+#!/system/bin/sh
+echo "KUJANG61: post-fs-data reached" > /data/kujang61-stage
+EOF
+          chmod 755 AnyKernel3/ramdisk/kujang-marker.sh
+          python3 - <<'PY'
+p='AnyKernel3/anykernel.sh'
+s=open(p).read()
+a='write_boot;'
+b='''echo "" >> $RAMDISK/init.rc
+echo "on post-fs-data" >> $RAMDISK/init.rc
+echo "    exec u:r:init:s0 root root -- /kujang-marker.sh" >> $RAMDISK/init.rc
+
+write_boot;'''
+assert a in s
+open(p,'w').write(s.replace(a,b,1))
+PY
           DTB=out/arch/arm64/boot/dts/qcom/sm7150-xiaomi-sweet.dtb
           test -f "$DTB" || { echo "DTB tidak ada"; exit 1; }
           cat out/arch/arm64/boot/Image.gz "$DTB" > AnyKernel3/Image.gz-dtb
