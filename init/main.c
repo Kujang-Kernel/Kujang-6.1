@@ -1784,9 +1784,15 @@ static noinline void __init kernel_init_freeable(void)
 	integrity_load_keys();
 }
 
-/* KUJANG61 DEBUG: panic after initcalls so pstore/ramoops is ready */
+/* KUJANG61 DEBUG: write marker to fixed RAM, then panic to force reboot */
 static int __init kujang61_marker(void)
 {
+	void *p = memremap(0xb0100000ULL, 64, MEMREMAP_WB);
+	if (p) {
+		memcpy(p, "KUJANG61: late_initcall reached",
+		       sizeof("KUJANG61: late_initcall reached"));
+		memunmap(p);
+	}
 	panic("KUJANG61: late_initcall reached");
 	return 0;
 }
