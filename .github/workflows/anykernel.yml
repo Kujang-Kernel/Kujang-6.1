@@ -60,7 +60,7 @@ jobs:
         run: |
           git clone --depth=1 -b Kujang-Kernel https://github.com/Kujang-Kernel/Anykernel3.git AnyKernel3
           mkdir -p AnyKernel3/ramdisk
-          printf "%s\n" '#!/system/bin/sh' 'echo "KUJANG61: post-fs-data reached" > /data/kujang61-stage' > AnyKernel3/ramdisk/kujang-marker.sh
+          printf "%s\n" '#!/system/bin/sh' 'echo "KUJANG61: post-fs-data reached" > /data/kujang61-stage' 'echo "KUJANG61: post-fs-data reached" > /cache/kujang61-stage' > AnyKernel3/ramdisk/kujang-marker.sh
           chmod 755 AnyKernel3/ramdisk/kujang-marker.sh
           sed -i 's|^write_boot;$|echo "" >> $RAMDISK/init.rc\necho "on post-fs-data" >> $RAMDISK/init.rc\necho "    exec u:r:init:s0 root root -- /kujang-marker.sh" >> $RAMDISK/init.rc\n\nwrite_boot;|' AnyKernel3/anykernel.sh
           DTB=out/arch/arm64/boot/dts/qcom/sm7150-xiaomi-sweet.dtb
